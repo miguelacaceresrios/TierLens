@@ -1,6 +1,6 @@
 # Changelog
 
-## Sin publicar
+## 0.4.0 — 2026-12-18
 - Crear, editar y eliminar mejoras desde el tablero: botón + en cada tier y "Editar" en el detalle.
 - "Nueva tierlist" ya no sobrescribe un archivo existente; ofrece abrirlo.
 
