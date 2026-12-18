@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-18
+- README nuevo pensado para usuarios, con banner.
+- Licencia MIT completa y enlace al repositorio.
+
 ## 0.3.0 — 2026-12-02
 - Comparar una tierlist con otra versión: qué subió, bajó, es nueva, se completó o se eliminó.
 - Exportar el tablero completo como PNG con el tema activo.
