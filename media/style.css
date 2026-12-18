@@ -497,3 +497,51 @@ button.status:hover { outline: 2px solid currentColor; outline-offset: 1px; }
 .theme-botin .ch strong, .theme-botin .cs b, .theme-botin .cs span { font-family: var(--display); font-weight: 400; font-style: normal; letter-spacing: .04em; }
 .theme-botin .cs b { font-size: 24px; }
 .theme-botin .cs span { font-size: 12px; }
+
+/* ---------- Edición desde el tablero ---------- */
+.label .add {
+  position: absolute; bottom: 8px; left: 8px; width: 26px; height: 24px; padding: 0; cursor: pointer;
+  transform: skewX(-12deg); font-size: 18px; line-height: 1; font-weight: 900;
+  color: #fff; background: var(--ink); border: 2px solid var(--ink); opacity: .55; transition: opacity .12s, transform .12s;
+}
+.row:hover .label .add, .label .add:focus-visible { opacity: 1; }
+.label .add:hover { transform: skewX(-12deg) translate(-1px, -1px); background: #fff; color: var(--ink); }
+.theme-botin .label .add { position: absolute; transform: rotate(-3deg); }
+.theme-botin .label .add:hover { transform: rotate(-3deg) translate(-1px, -1px); }
+
+.db .link {
+  display: block; margin: 14px auto 0; padding: 4px 8px; cursor: pointer;
+  background: none; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
+}
+.db .link:hover { color: var(--fg); }
+.db .link.danger:hover { color: var(--q-sink); }
+.factions { display: flex; justify-content: space-between; }
+.factions .link { margin: 14px 0 0; }
+
+.edit .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.edit .field:first-child { margin-top: 0; }
+.edit .field > span, .edit .frow .sl {
+  font-size: 10px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+}
+.edit .field small { color: var(--muted); font-size: 11px; }
+.edit input, .edit textarea, .edit select {
+  width: 100%; padding: 7px 9px; font: inherit; color: var(--fg);
+  background: var(--panel); border: 2px solid var(--line); border-radius: 0; outline: none;
+}
+.edit textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
+.edit select option { background: var(--bg); color: var(--fg); }
+.edit input:focus, .edit textarea:focus, .edit select:focus { border-color: var(--tier); box-shadow: 3px 3px 0 var(--ink); }
+.edit input[name="title"] { font-size: 17px; font-weight: 800; }
+.edit input.bad { border-color: var(--q-sink); }
+.edit .fpair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.edit .fpair .field { margin-top: 0; }
+.edit .sec { margin-top: 20px; }
+.frow { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 10px; margin-top: 8px; }
+.fscore { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.fscore button {
+  height: 26px; cursor: pointer; font-weight: 900; font-size: 12px;
+  color: var(--muted); background: var(--panel); border: 2px solid var(--line); transform: skewX(-12deg);
+}
+.fscore button.on { color: var(--ink); background: var(--tier); border-color: var(--ink); }
+.fscore button:hover { border-color: var(--fg); }
+.theme-botin .fscore button { transform: none; }

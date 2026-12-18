@@ -1,8 +1,21 @@
 import * as vscode from 'vscode';
 
 const STATUSES = ['todo', 'doing', 'done', 'dropped'];
-type TierItem = { id: string; tier: string; status?: string };
-type TierData = { items: TierItem[] };
+type TierItem = { id: string; tier: string; status?: string; dependsOn?: string[]; [k: string]: unknown };
+type TierData = { app?: string; items: TierItem[] };
+/** Campos que el formulario del tablero puede enviar. */
+type ItemPatch = {
+  title?: unknown; description?: unknown; why?: unknown; tier?: unknown; status?: unknown;
+  impact?: unknown; effort?: unknown; risk?: unknown; tags?: unknown; dependsOn?: unknown;
+};
+
+const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const score = (v: unknown) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : undefined;
+};
+const list = (v: unknown) =>
+  Array.isArray(v) ? [...new Set(v.map(text).filter(Boolean))] : [];
 
 /** Un panel por archivo; se reutiliza si ya está abierto. */
 export class TierPanel {
@@ -127,7 +140,9 @@ export class TierPanel {
     }
   }
 
-  private async onMessage(m: { type: string; id?: string; tier?: string; index?: number; status?: string; dataUrl?: string; message?: string }) {
+  private async onMessage(m: { type: string; id?: string | null; tier?: string; index?: number; status?: string; dataUrl?: string; message?: string; patch?: ItemPatch }) {
+    if (m.type === 'saveItem' && m.patch) return this.saveItem(m.id ?? null, m.patch);
+    if (m.type === 'deleteItem' && m.id) return this.deleteItem(m.id);
     if (m.type === 'ready') { await this.push(); if (this.base) await this.loadBase(this.base); return; }
     if (m.type === 'pickBase') return this.pickBase();
     if (m.type === 'clearBase') { this.base = undefined; return this.panel.webview.postMessage({ type: 'base', data: null }); }
@@ -147,13 +162,15 @@ export class TierPanel {
     }
   }
 
-  /** Mueve un item de tier y lo reubica en el orden; escribe vía WorkspaceEdit para respetar undo. */
   /** Lee el JSON actual, aplica `mutate` y lo escribe vía WorkspaceEdit (respeta deshacer). */
-  private async update(mutate: (data: TierData) => boolean) {
+  private async update(mutate: (data: TierData) => boolean): Promise<boolean> {
     const doc = await vscode.workspace.openTextDocument(this.uri);
     let data: TierData;
-    try { data = JSON.parse(doc.getText()); } catch { return; }
-    if (!Array.isArray(data.items) || !mutate(data)) return;
+    try { data = JSON.parse(doc.getText()); } catch {
+      vscode.window.showErrorMessage('El JSON tiene errores; corrígelo antes de editar desde el tablero.');
+      return false;
+    }
+    if (!Array.isArray(data.items) || !mutate(data)) return false;
 
     const edit = new vscode.WorkspaceEdit();
     edit.replace(this.uri, new vscode.Range(0, 0, doc.lineCount, 0), JSON.stringify(data, null, 2) + '\n');
@@ -165,6 +182,85 @@ export class TierPanel {
       this.selfWrite = false;
     }
     this.push(doc.getText());
+    return true;
+  }
+
+  /** Crea (id null) o actualiza una mejora con los campos del formulario. */
+  private async saveItem(id: string | null, patch: ItemPatch) {
+    const title = text(patch.title);
+    if (!title) return;
+    let newId = '';
+    const ok = await this.update(data => {
+      let item: TierItem | undefined;
+      if (id === null) {
+        newId = TierPanel.nextId(data);
+        item = { id: newId, title, tier: text(patch.tier) || 'S' };
+        data.items.push(item);
+      } else {
+        item = data.items.find(i => i.id === id);
+        if (!item) return false;
+      }
+      const prevTier = item.tier;
+      item.title = title;
+      for (const k of ['description', 'why'] as const) {
+        const v = text(patch[k]);
+        if (v) item[k] = v; else delete item[k];
+      }
+      for (const k of ['impact', 'effort', 'risk'] as const) {
+        const v = score(patch[k]);
+        if (v) item[k] = v; else delete item[k];
+      }
+      const status = text(patch.status);
+      if (status && status !== 'todo' && STATUSES.includes(status)) item.status = status; else delete item.status;
+      const tags = list(patch.tags);
+      if (tags.length) item.tags = tags; else delete item.tags;
+      const deps = list(patch.dependsOn).filter(d => d !== item!.id);
+      if (deps.length) item.dependsOn = deps; else delete item.dependsOn;
+
+      const tier = text(patch.tier) || prevTier;
+      if (id === null || tier !== prevTier) this.reorder(data, item.id, tier, -1);
+      return true;
+    });
+    if (ok && newId) this.panel.webview.postMessage({ type: 'select', id: newId });
+  }
+
+  private async deleteItem(id: string) {
+    const ok = await vscode.window.showWarningMessage(
+      `¿Eliminar ${id}? Puedes deshacerlo con Ctrl+Z en el JSON.`, { modal: true }, 'Eliminar'
+    );
+    if (!ok) return;
+    await this.update(data => {
+      const before = data.items.length;
+      data.items = data.items.filter(i => i.id !== id);
+      for (const i of data.items) {
+        if (!i.dependsOn?.includes(id)) continue;
+        i.dependsOn = i.dependsOn.filter(d => d !== id);
+        if (!i.dependsOn.length) delete i.dependsOn;
+      }
+      return data.items.length < before;
+    });
+  }
+
+  /** Siguiente id con el prefijo más usado de la lista (ATT-07 → ATT-08), o uno derivado de la app. */
+  private static nextId(data: TierData): string {
+    const taken = new Set(data.items.map(i => i.id));
+    const byPrefix = new Map<string, { max: number; width: number; n: number }>();
+    for (const { id } of data.items) {
+      const m = /^(.*?)(\d+)$/.exec(String(id));
+      if (!m) continue;
+      const p = byPrefix.get(m[1]) ?? { max: 0, width: 2, n: 0 };
+      byPrefix.set(m[1], { max: Math.max(p.max, Number(m[2])), width: Math.max(p.width, m[2].length), n: p.n + 1 });
+    }
+    let prefix: string, next: number, width: number;
+    const best = [...byPrefix.entries()].sort((a, b) => b[1].n - a[1].n)[0];
+    if (best) {
+      prefix = best[0]; next = best[1].max + 1; width = best[1].width;
+    } else {
+      const letters = (data.app ?? '').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+      prefix = `${letters || 'M'}-`; next = 1; width = 2;
+    }
+    while (taken.has(prefix + String(next).padStart(width, '0'))) next++;
+    return prefix + String(next).padStart(width, '0');
   }
 
   private setStatus(id: string, status: string) {

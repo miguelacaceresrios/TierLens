@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+- Crear, editar y eliminar mejoras desde el tablero: botón + en cada tier y "Editar" en el detalle.
+- "Nueva tierlist" ya no sobrescribe un archivo existente; ofrece abrirlo.
+
 ## 0.3.1 — 2026-12-18
 - README nuevo pensado para usuarios, con banner.
 - Licencia MIT completa y enlace al repositorio.

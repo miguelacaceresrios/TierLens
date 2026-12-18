@@ -43,6 +43,13 @@ async function newTierlist() {
   if (!name) return;
 
   const uri = vscode.Uri.joinPath(folder.uri, `${name}.tierlist.json`);
+  if (await exists(uri)) {
+    const open = await vscode.window.showWarningMessage(
+      `Ya existe ${vscode.workspace.asRelativePath(uri)}. No se sobrescribió.`, 'Abrir la existente'
+    );
+    if (open) vscode.commands.executeCommand('tierlens.open', uri);
+    return;
+  }
   const data = {
     title: `Mejoras ${name}`,
     app: name,
@@ -51,6 +58,10 @@ async function newTierlist() {
   };
   await vscode.workspace.fs.writeFile(uri, Buffer.from(JSON.stringify(data, null, 2)));
   vscode.commands.executeCommand('tierlens.open', uri);
+}
+
+async function exists(uri: vscode.Uri): Promise<boolean> {
+  try { await vscode.workspace.fs.stat(uri); return true; } catch { return false; }
 }
 
 const PROMPT = `Haz una tierlist de mejoras para mi app y entrégala como un archivo <app>.tierlist.json con este formato:

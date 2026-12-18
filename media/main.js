@@ -30,7 +30,8 @@
   // Posición (%) del corte impacto 3|4 y esfuerzo 2|3 dentro del plano.
   const SPLIT = PAD + (1.5 / 4) * (100 - 2 * PAD);
 
-  const ui = { base: null, baseName: '', data: null, tiers: DEFAULT_TIERS, selected: null, hideClosed: false, onlyWarn: false, tags: new Set() };
+  // edit: null (solo lectura) · { id } editando una mejora · { id: null, tier } creando una nueva
+  const ui = { base: null, baseName: '', data: null, tiers: DEFAULT_TIERS, selected: null, edit: null, hideClosed: false, onlyWarn: false, tags: new Set() };
 
   /** @param {string} tag @param {Record<string,any>} [attrs] @param {any[]} [kids] */
   function h(tag, attrs = {}, kids = []) {
@@ -251,7 +252,10 @@
       });
     }
     return h('section', { class: 'row', style: { '--tier': t.color } }, [
-      h('div', { class: 'label' }, [h('em', {}, [String(list.length)]), h('strong', {}, [t.id]), h('small', {}, [t.label || ''])]),
+      h('div', { class: 'label' }, [
+        h('em', {}, [String(list.length)]), h('strong', {}, [t.id]), h('small', {}, [t.label || '']),
+        droppable ? h('button', { class: 'add', title: `Nueva mejora en ${t.id}`, 'aria-label': `Nueva mejora en ${t.id}`, onclick: () => startNew(t.id) }, ['+']) : ''
+      ]),
       zone
     ]);
   }
@@ -318,15 +322,23 @@
   const textOr = (txt, fallback) => txt ? h('p', {}, [txt]) : h('p', { class: 'missing' }, [fallback]);
 
   function renderDrawer() {
-    const it = ui.selected ? find(ui.selected) : null;
+    const creating = ui.edit && ui.edit.id === null;
+    const it = creating ? { id: null, tier: ui.edit.tier, title: '' } : ui.selected ? find(ui.selected) : null;
     $('#drawer').classList.toggle('on', !!it);
     $('#scrim').classList.toggle('on', !!it);
     if (!it) return; // se conserva el contenido para la animación de salida
 
     const t = tierOf(it.tier) || { id: it.tier || '?', label: 'Tier desconocido', color: '#8a8a8a' };
-    const st = it.status || 'todo', w = warning(it), un = unlocks(it);
     const d = $('#drawer');
     d.style.setProperty('--tier', t.color);
+
+    const key = ui.edit ? `edit:${ui.edit.id ?? 'new'}` : '';
+    // No reconstruir el formulario mientras se escribe (p. ej. si el JSON cambia por fuera).
+    if (key && d.dataset.key === key) return;
+    d.dataset.key = key;
+    if (ui.edit) return renderForm(d, it, t);
+
+    const st = it.status || 'todo', w = warning(it), un = unlocks(it);
     d.replaceChildren(
       h('header', { class: 'dh' }, [
         h('strong', { class: 'big' }, [t.id]),
@@ -346,9 +358,112 @@
         (it.dependsOn || []).length ? section('Depende de', depList(it.dependsOn)) : '',
         un.length ? section('Desbloquea', depList(un.map((x) => x.id))) : '',
         (it.tags || []).length ? section('Tags', h('div', { class: 'foot' }, it.tags.map((x) => h('span', { class: 'tag' }, [`#${x}`])))) : '',
-        h('button', { class: 'cta', onclick: () => reveal(it.id) }, [h('span', {}, ['Abrir en el JSON'])])
+        h('button', { class: 'cta', onclick: () => { ui.edit = { id: it.id }; render(); } }, [h('span', {}, ['✎ Editar'])]),
+        h('button', { class: 'link', onclick: () => reveal(it.id) }, ['Abrir en el JSON'])
       ])
     );
+  }
+
+  // ---------- Edición ----------
+  function startNew(tier) { ui.selected = null; ui.edit = { id: null, tier }; render(); }
+  function cancelEdit() {
+    const wasNew = ui.edit && ui.edit.id === null;
+    ui.edit = null;
+    if (wasNew) ui.selected = null;
+    render();
+  }
+
+  /** Fila de 5 botones para un valor 1–5; clic en el valor activo lo deja vacío. */
+  function scorePicker(name, label, value) {
+    const wrap = h('div', { class: 'fscore', 'data-name': name, 'data-value': value ? String(value) : '' });
+    const paint = () => wrap.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i < Number(wrap.dataset.value || 0)));
+    for (let n = 1; n <= 5; n++) {
+      wrap.append(h('button', {
+        type: 'button', title: `${label}: ${n}`,
+        onclick: () => { wrap.dataset.value = wrap.dataset.value === String(n) ? '' : String(n); paint(); }
+      }, [String(n)]));
+    }
+    paint();
+    return h('div', { class: 'frow' }, [h('span', { class: 'sl' }, [label]), wrap]);
+  }
+
+  const field = (label, control, hint) =>
+    h('label', { class: 'field' }, [h('span', {}, [label]), control, hint ? h('small', {}, [hint]) : '']);
+
+  function renderForm(d, it, t) {
+    const isNew = it.id === null;
+    const others = items().filter((x) => x.id !== it.id).map((x) => x.id);
+    const input = (name, value, attrs = {}) => h('input', { name, value: value || '', ...attrs });
+    const area = (name, value, rows) => { const a = h('textarea', { name, rows: String(rows) }); a.value = value || ''; return a; };
+    const select = (name, opts, value) => {
+      const s = h('select', { name }, opts.map(([v, l]) => h('option', { value: v }, [l])));
+      s.value = value;
+      return s;
+    };
+
+    const form = h('form', {
+      class: 'db edit', novalidate: '',
+      onsubmit: (e) => { e.preventDefault(); save(form, it.id); },
+      onkeydown: (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(form, it.id); } }
+    }, [
+      field('Título', input('title', it.title, { required: '', placeholder: 'Nombre corto de la mejora' })),
+      h('div', { class: 'fpair' }, [
+        field('Tier', select('tier', ui.tiers.map((x) => [x.id, `${x.id} · ${x.label || ''}`]), it.tier)),
+        field('Estado', select('status', Object.entries(STATUS), it.status || 'todo'))
+      ]),
+      h('div', { class: 'sec' }, [h('h4', {}, ['Stats']),
+        scorePicker('impact', 'IMPACTO', it.impact), scorePicker('effort', 'ESFUERZO', it.effort), scorePicker('risk', 'RIESGO', it.risk)]),
+      field('Qué es', area('description', it.description, 3)),
+      field(`Por qué está en este tier`, area('why', it.why, 3)),
+      field('Tags', input('tags', (it.tags || []).join(', '), { placeholder: 'ui, datos' }), 'Separados por comas'),
+      field('Depende de', input('dependsOn', (it.dependsOn || []).join(', '), { list: 'tl-ids', placeholder: others[0] || '' }),
+        others.length ? `Ids separados por comas: ${others.slice(0, 6).join(', ')}${others.length > 6 ? '…' : ''}` : 'Separados por comas'),
+      h('datalist', { id: 'tl-ids' }, others.map((x) => h('option', { value: x }))),
+      h('button', { class: 'cta', type: 'submit' }, [h('span', {}, [isNew ? '＋ Crear mejora' : '✔ Guardar'])]),
+      h('div', { class: 'factions' }, [
+        h('button', { class: 'link', type: 'button', onclick: cancelEdit }, ['Cancelar']),
+        isNew ? '' : h('button', { class: 'link danger', type: 'button', onclick: () => vscode.postMessage({ type: 'deleteItem', id: it.id }) }, ['Eliminar'])
+      ])
+    ]);
+
+    d.replaceChildren(
+      h('header', { class: 'dh' }, [
+        h('strong', { class: 'big' }, [t.id]),
+        h('div', { class: 'dmeta' }, [
+          h('small', { class: 'tl' }, [isNew ? 'Nueva mejora' : 'Editando']),
+          isNew ? '' : h('div', { class: 'band' }, [h('code', { class: 'id' }, [it.id])])
+        ]),
+        h('button', { class: 'close', title: 'Cancelar (Esc)', onclick: cancelEdit }, ['✕'])
+      ]),
+      form
+    );
+    // El color de la cabecera sigue al tier elegido.
+    form.elements.namedItem('tier').addEventListener('change', (e) => {
+      const nt = tierOf(e.target.value);
+      d.style.setProperty('--tier', nt?.color || '#8a8a8a');
+      d.querySelector('.dh .big').textContent = e.target.value;
+    });
+    const title = form.elements.namedItem('title');
+    requestAnimationFrame(() => { title.focus(); if (isNew) title.select(); });
+  }
+
+  function save(form, id) {
+    const f = form.elements;
+    const title = f.namedItem('title');
+    if (!title.value.trim()) { title.classList.add('bad'); title.focus(); return; }
+    const score = (n) => form.querySelector(`.fscore[data-name="${n}"]`).dataset.value || null;
+    const split = (n) => f.namedItem(n).value.split(',').map((s) => s.trim()).filter(Boolean);
+    vscode.postMessage({
+      type: 'saveItem', id,
+      patch: {
+        title: title.value, tier: f.namedItem('tier').value, status: f.namedItem('status').value,
+        description: f.namedItem('description').value, why: f.namedItem('why').value,
+        impact: score('impact'), effort: score('effort'), risk: score('risk'),
+        tags: split('tags'), dependsOn: split('dependsOn')
+      }
+    });
+    ui.edit = null;
+    render();
   }
 
   // ---------- Ciclo ----------
@@ -372,6 +487,7 @@
       return;
     }
     exporting = true;
+    if (ui.edit) { vscode.postMessage({ type: 'exportFailed', message: 'termina o cancela la edición primero' }); return; }
     const prevSel = ui.selected;
     ui.selected = null; render();
     document.body.classList.add('exporting');
@@ -383,7 +499,7 @@
         width: node.scrollWidth,
         height: node.scrollHeight,
         backgroundColor: getComputedStyle(node).backgroundColor,
-        filter: (n) => !(n instanceof Element && (n.matches('#scrim, #drawer, #err, .tools, .grain')))
+        filter: (n) => !(n instanceof Element && (n.matches('#scrim, #drawer, #err, .tools, .grain, .add')))
       });
       vscode.postMessage({ type: 'exported', dataUrl });
     } catch (err) {
@@ -395,11 +511,14 @@
     }
   }
 
-  function select(id) { ui.selected = id; render(); }
+  function select(id) { ui.selected = id; ui.edit = null; render(); }
   function reveal(id) { vscode.postMessage({ type: 'reveal', id }); }
 
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.selected) select(null); });
-  $('#scrim').addEventListener('click', () => select(null));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (ui.edit) cancelEdit(); else if (ui.selected) select(null);
+  });
+  $('#scrim').addEventListener('click', () => (ui.edit ? cancelEdit() : select(null)));
 
   window.addEventListener('message', ({ data: msg }) => {
     const err = $('#err');
@@ -415,10 +534,12 @@
       return;
     }
     if (msg.type === 'export') { exportPng(); return; }
+    if (msg.type === 'select') { if (find(msg.id)) select(msg.id); return; }
     if (msg.type !== 'data') return;
     err.hidden = true;
     ui.data = msg.data;
     if (ui.selected && !find(ui.selected)) ui.selected = null;
+    if (ui.edit?.id && !find(ui.edit.id)) ui.edit = null;
     vscode.setState({ data: ui.data });
     render();
   });
