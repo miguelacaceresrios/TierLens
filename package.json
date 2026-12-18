@@ -5,6 +5,14 @@
   "version": "0.3.0",
   "publisher": "isometrical",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/miguelacaceresrios/TierLens.git"
+  },
+  "bugs": {
+    "url": "https://github.com/miguelacaceresrios/TierLens/issues"
+  },
+  "homepage": "https://github.com/miguelacaceresrios/TierLens#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
