@@ -3,6 +3,11 @@
 </p>
 
 <p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=miguelacaceresr.tierlens"><img src="https://img.shields.io/visual-studio-marketplace/v/miguelacaceresr.tierlens?label=VS%20Code%20Marketplace&color=4ea8ff" alt="VS Code Marketplace"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=miguelacaceresr.tierlens"><img src="https://img.shields.io/visual-studio-marketplace/i/miguelacaceresr.tierlens?color=3ddc97" alt="Instalaciones"></a>
+</p>
+
+<p align="center">
   <b>¿Tienes una lista enorme de cosas por mejorar y no sabes por dónde empezar?</b><br>
   TierLens la convierte en una tierlist S–D para que veas qué hacer primero.
 </p>

@@ -3,7 +3,7 @@
   "displayName": "TierLens",
   "description": "Visualiza tierlists de mejoras (.tierlist.json) con tiers S–D, impacto/esfuerzo y drag & drop.",
   "version": "0.3.1",
-  "publisher": "isometrical",
+  "publisher": "miguelacaceresr",
   "license": "MIT",
   "repository": {
     "type": "git",
