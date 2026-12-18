@@ -1,0 +1,128 @@
+{
+  "title": "Mejoras Atta v0.4",
+  "app": "Atta POS",
+  "date": "2026-12-02",
+  "items": [
+    {
+      "id": "ATT-01",
+      "title": "Backup automático de la base",
+      "tier": "S",
+      "description": "Copia en caliente con VACUUM INTO al cerrar caja, rotación de 14 días y PRAGMA integrity_check sobre cada copia.",
+      "why": "Hoy un disco dañado borra inventario y ventas del cliente sin vuelta atrás. Cuesta poco y elimina el peor escenario posible.",
+      "impact": 5, "effort": 2, "risk": 1,
+      "tags": ["datos"],
+      "status": "doing"
+    },
+    {
+      "id": "ATT-02",
+      "title": "Búsqueda instantánea de productos",
+      "tier": "S",
+      "description": "Índice FTS5 sobre nombre, referencia y código de barras; resultados mientras se escribe, sin importar tildes.",
+      "why": "Una ferretería maneja miles de referencias y el cajero busca decenas de veces por hora. Cada segundo ahorrado se multiplica.",
+      "impact": 5, "effort": 2, "risk": 1,
+      "tags": ["caja", "ux"]
+    },
+    {
+      "id": "ATT-03",
+      "title": "Atajos de teclado en caja",
+      "tier": "S",
+      "description": "F2 buscar, F4 cobrar, F8 anular línea, Esc cancelar. Venta completa sin tocar el mouse.",
+      "why": "Casi gratis de hacer y el cajero lo nota desde el primer día.",
+      "impact": 4, "effort": 1, "risk": 1,
+      "tags": ["caja", "ux"]
+    },
+    {
+      "id": "ATT-04",
+      "title": "Cierre de caja con arqueo",
+      "tier": "A",
+      "description": "Conteo por denominación contra lo registrado, diferencia resaltada y responsable del turno.",
+      "why": "Es lo primero que piden los dueños para controlar faltantes, y habilita el reporte diario.",
+      "impact": 4, "effort": 3, "risk": 2,
+      "tags": ["caja", "reportes"]
+    },
+    {
+      "id": "ATT-05",
+      "title": "Facturación electrónica DIAN",
+      "tier": "A",
+      "description": "Emisión vía proveedor tecnológico habilitado: XML UBL, CUFE, envío al cliente y manejo de rechazos.",
+      "why": "Muchos negocios están obligados a facturar electrónicamente; sin esto no se les puede vender. Es grande, pero abre mercado.",
+      "impact": 5, "effort": 5, "risk": 4,
+      "tags": ["legal"]
+    },
+    {
+      "id": "ATT-06",
+      "title": "Contratos de compraventa con vencimiento",
+      "tier": "A",
+      "description": "Registro del artículo, plazo y condiciones pactadas; alerta de vencimiento y paso a inventario si no se retira.",
+      "why": "Es lo que diferencia a Atta en compraventas: hoy lo llevan en cuaderno.",
+      "impact": 4, "effort": 3, "risk": 2,
+      "tags": ["compraventa"]
+    },
+    {
+      "id": "ATT-07",
+      "title": "Reescribir la UI en otro framework",
+      "tier": "A",
+      "description": "Migrar la interfaz actual a un framework nuevo para modernizar el aspecto.",
+      "why": "Se siente urgente, pero el cliente no gana ninguna función nueva.",
+      "impact": 2, "effort": 5, "risk": 4,
+      "tags": ["ux"]
+    },
+    {
+      "id": "ATT-08",
+      "title": "Reporte de cierre diario en PDF",
+      "tier": "B",
+      "description": "Resumen de ventas, medios de pago y diferencias del arqueo, listo para imprimir o mandar por WhatsApp.",
+      "why": "Útil, pero depende del cierre de caja y mientras tanto el dueño ve lo mismo en pantalla.",
+      "impact": 3, "effort": 2, "risk": 1,
+      "tags": ["reportes"],
+      "dependsOn": ["ATT-04"]
+    },
+    {
+      "id": "ATT-09",
+      "title": "Impresión de tiquetes térmicos",
+      "tier": "B",
+      "description": "Soporte ESC/POS para impresoras de 58 y 80 mm, con logo y apertura del cajón monedero.",
+      "why": "Lo piden, pero hoy imprimen desde el PDF. Mejora la experiencia sin desbloquear nada nuevo.",
+      "impact": 3, "effort": 3, "risk": 2,
+      "tags": ["caja", "hardware"]
+    },
+    {
+      "id": "ATT-10",
+      "title": "Multi-sucursal con sincronización",
+      "tier": "C",
+      "description": "Inventario y ventas compartidos entre locales, con resolución de conflictos y modo sin conexión.",
+      "why": "Solo un cliente lo ha pedido y toca toda la arquitectura. Espera hasta que haya demanda real.",
+      "impact": 4, "effort": 5, "risk": 5,
+      "tags": ["datos"],
+      "dependsOn": ["ATT-01"]
+    },
+    {
+      "id": "ATT-11",
+      "title": "Tema oscuro",
+      "tier": "C",
+      "description": "Paleta oscura con contraste AA para la pantalla de caja.",
+      "why": "Pedido de un cliente que trabaja de noche; era barato.",
+      "impact": 2, "effort": 2, "risk": 1,
+      "tags": ["ux"],
+      "status": "done"
+    },
+    {
+      "id": "ATT-12",
+      "title": "Bloquear venta con stock negativo",
+      "tier": "D",
+      "description": "Advertencia o bloqueo configurable al vender más unidades de las que hay en inventario.",
+      "impact": 4, "effort": 1, "risk": 1,
+      "tags": ["caja", "datos"]
+    },
+    {
+      "id": "ATT-13",
+      "title": "Animaciones en el dashboard",
+      "tier": "D",
+      "description": "Transiciones y gráficas animadas en la pantalla de inicio.",
+      "why": "Descartado: los equipos donde corre Atta suelen ser viejos y las animaciones los ponen lentos.",
+      "impact": 1, "effort": 3, "risk": 1,
+      "tags": ["ux"],
+      "status": "dropped"
+    }
+  ]
+}

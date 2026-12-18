@@ -1,0 +1,186 @@
+{
+  "title": "Mejoras TierLens v0.2",
+  "app": "TierLens",
+  "date": "2026-12-02",
+  "items": [
+    {
+      "id": "TL-01",
+      "title": "Preparar para el Marketplace",
+      "tier": "S",
+      "description": "Ícono PNG 128×128, campo repository, keywords, galleryBanner y README con capturas en URLs https. El ícono del panel pasa de SVG a PNG.",
+      "why": "Sin esto no se puede publicar: el Marketplace exige ícono PNG e imágenes https y rechaza SVG del usuario. Hecho: ícono PNG, keywords y banner. Falta: repo en GitHub (campo repository) y capturas en URLs https.",
+      "impact": 5,
+      "effort": 2,
+      "risk": 1,
+      "tags": [
+        "publicación"
+      ],
+      "status": "doing"
+    },
+    {
+      "id": "TL-02",
+      "title": "Cambiar estado desde la card",
+      "tier": "S",
+      "description": "Clic en el chip de estado rota Pendiente → En curso → Hecho; Alt+clic la descarta. Se escribe en el JSON con soporte de deshacer.",
+      "why": "Es lo que más vas a hacer después de leer una tierlist, y hoy obliga a ir al JSON.",
+      "impact": 5,
+      "effort": 2,
+      "risk": 1,
+      "tags": [
+        "ux"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "TL-03",
+      "title": "Comando: copiar prompt para Claude",
+      "tier": "S",
+      "description": "Copia al portapapeles el pedido de tierlist con el schema y los campos why, impact y effort explicados.",
+      "why": "Cuesta poco y garantiza que cada tierlist llegue en el formato correcto.",
+      "impact": 4,
+      "effort": 1,
+      "risk": 1,
+      "tags": [
+        "flujo"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "TL-04",
+      "title": "Comparar versiones",
+      "tier": "A",
+      "description": "Abrir dos .tierlist.json y ver qué subió, qué bajó, qué se completó y qué apareció entre una versión y otra.",
+      "why": "Es la razón de guardar las tierlists: ver si la app de verdad avanzó.",
+      "impact": 4,
+      "effort": 3,
+      "risk": 2,
+      "tags": [
+        "flujo"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "TL-05",
+      "title": "Exportar el tablero como PNG",
+      "tier": "A",
+      "description": "Botón que captura el tablero completo con el tema activo, listo para Discord, el stream o un README.",
+      "why": "Las tierlists se comparten y hoy toca hacer pantallazo a mano.",
+      "impact": 4,
+      "effort": 3,
+      "risk": 1,
+      "tags": [
+        "compartir"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "TL-06",
+      "title": "Tema botín cel-shaded",
+      "tier": "A",
+      "description": "Tinta irregular, tramado de sombra, colores de rareza y fuente de cómic.",
+      "why": "Le da identidad propia frente a cualquier visor genérico.",
+      "impact": 3,
+      "effort": 3,
+      "risk": 1,
+      "tags": [
+        "ux"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "TL-07",
+      "title": "Publicar también en Open VSX",
+      "tier": "B",
+      "description": "La misma .vsix en open-vsx.org para Cursor, VSCodium y Windsurf.",
+      "why": "Casi gratis, pero solo tiene sentido después de publicar en el Marketplace.",
+      "impact": 3,
+      "effort": 1,
+      "risk": 1,
+      "tags": [
+        "publicación"
+      ],
+      "dependsOn": [
+        "TL-01"
+      ]
+    },
+    {
+      "id": "TL-08",
+      "title": "Verificar tema claro",
+      "tier": "B",
+      "description": "Revisar el contraste de tintas, sombras y textos con los temas claros de VS Code.",
+      "why": "Solo está probado en oscuro; quien use tema claro podría verlo mal.",
+      "impact": 3,
+      "effort": 2,
+      "risk": 2,
+      "tags": [
+        "ux"
+      ]
+    },
+    {
+      "id": "TL-09",
+      "title": "Crear y editar mejoras desde el panel",
+      "tier": "B",
+      "description": "Formulario para agregar o editar una mejora sin tocar el JSON.",
+      "why": "Útil, pero la mayoría de tierlists las genera Claude y el JSON ya cubre la edición manual.",
+      "impact": 4,
+      "effort": 4,
+      "risk": 3,
+      "tags": [
+        "ux"
+      ]
+    },
+    {
+      "id": "TL-10",
+      "title": "Mover cards con el teclado",
+      "tier": "C",
+      "description": "Flechas para cambiar de tier y de orden; navegación completa sin mouse.",
+      "why": "Bueno para accesibilidad, pero el drag & drop ya cubre el uso normal.",
+      "impact": 2,
+      "effort": 2,
+      "risk": 1,
+      "tags": [
+        "ux"
+      ]
+    },
+    {
+      "id": "TL-11",
+      "title": "Texturas configurables",
+      "tier": "C",
+      "description": "Brillo, puntos, foco, cuadrícula y franjas para el tema arcade.",
+      "why": "Detalle de gusto; ya está hecho.",
+      "impact": 2,
+      "effort": 2,
+      "risk": 1,
+      "tags": [
+        "ux"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "TL-12",
+      "title": "Sincronizar con GitHub Issues",
+      "tier": "D",
+      "description": "Crear y actualizar issues a partir de cada mejora.",
+      "why": "Abre autenticación, permisos y conflictos para algo que el JSON versionado ya resuelve.",
+      "impact": 3,
+      "effort": 5,
+      "risk": 4,
+      "tags": [
+        "integración"
+      ]
+    },
+    {
+      "id": "TL-13",
+      "title": "Animación al subir una card a S",
+      "tier": "D",
+      "description": "Destello y sacudida tipo \"level up\" al soltar una card en el tier más alto.",
+      "why": "Divertido, pero no ayuda a decidir nada.",
+      "impact": 1,
+      "effort": 2,
+      "risk": 1,
+      "tags": [
+        "ux"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "name": "tierlens",
+  "displayName": "TierLens",
+  "description": "Visualiza tierlists de mejoras (.tierlist.json) con tiers S–D, impacto/esfuerzo y drag & drop.",
+  "version": "0.3.0",
+  "publisher": "isometrical",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/*.tierlist.json"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tierlens.open",
+        "title": "TierLens: Abrir tierlist",
+        "icon": "$(layers)"
+      },
+      {
+        "command": "tierlens.new",
+        "title": "TierLens: Nueva tierlist"
+      },
+      {
+        "command": "tierlens.copyPrompt",
+        "title": "TierLens: Copiar prompt para pedir una tierlist"
+      },
+      {
+        "command": "tierlens.compare",
+        "title": "TierLens: Comparar con otra versión",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "tierlens.export",
+        "title": "TierLens: Exportar tablero como PNG",
+        "icon": "$(device-camera)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "tierlens.open",
+          "when": "resourceFilename =~ /\\.tierlist\\.json$/",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "tierlens.open",
+          "when": "resourceFilename =~ /\\.tierlist\\.json$/"
+        }
+      ]
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": "*.tierlist.json",
+        "url": "./tierlist.schema.json"
+      }
+    ],
+    "configuration": {
+      "title": "TierLens",
+      "properties": {
+        "tierlens.texture": {
+          "type": "string",
+          "enum": [
+            "brillo",
+            "puntos",
+            "foco",
+            "cuadricula",
+            "franjas"
+          ],
+          "enumDescriptions": [
+            "Liso con brillo superior",
+            "Trama de puntos estilo cómic",
+            "Foco de luz detrás de la letra",
+            "Cuadrícula sutil",
+            "Franjas diagonales"
+          ],
+          "default": "brillo",
+          "description": "Textura de los paneles de color (solo tema arcade)."
+        },
+        "tierlens.theme": {
+          "type": "string",
+          "enum": [
+            "arcade",
+            "botin"
+          ],
+          "enumDescriptions": [
+            "Pantalla de selección de luchador: paneles inclinados y sombras duras",
+            "Cómic cel-shaded: tinta irregular, tramado de sombra y colores de rareza"
+          ],
+          "default": "arcade",
+          "description": "Estética del tablero."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.4.0"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#16151a",
+    "theme": "dark"
+  },
+  "keywords": [
+    "tierlist",
+    "tier list",
+    "priorities",
+    "roadmap",
+    "backlog",
+    "prioritization",
+    "impact effort",
+    "kanban"
+  ]
+}
